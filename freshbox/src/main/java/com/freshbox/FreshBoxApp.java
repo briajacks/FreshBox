@@ -36,12 +36,24 @@ public class FreshBoxApp {
         //   2. Use a for-each loop to iterate through the list
         //   3. Call customerService.addCustomer(customer) for each customer
         //   4. Wrap the addCustomer call in a try-catch for InvalidCustomerException
+        List<Customer> sampleCustomers = SampleDataLoader.getSampleCustomers();
+        for (Customer customer : sampleCustomers) {
+            try {
+                customerService.addCustomer(customer);
+            } catch (InvalidCustomerException e) {
+                System.out.println("Unable to add customer: " + e.getMessage());
+            }
+        }
 
         // LEARNER_TODO: Load sample orders into OrderService.
         // Steps:
         //   1. Call SampleDataLoader.getSampleOrders(catalogService, customerService)
         //   2. Use a for-each loop to iterate through the list
         //   3. Call orderService.registerOrder(order) for each order
+        List<Order> sampleOrders = SampleDataLoader.getSampleOrders(catalogService, customerService);
+        for (Order order : sampleOrders) {
+            orderService.registerOrder(order);
+        }
 
         IO.println("Welcome to FreshBox!");
         IO.println("Your meal kit order management system.\n");
