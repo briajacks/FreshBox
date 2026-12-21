@@ -6,6 +6,7 @@ public class PremiumKit extends MealKit {
 
     // LEARNER_TODO: Declare a private static final double constant called PREMIUM_MULTIPLIER
     // and set it to 1.5. This will be used to calculate the premium price.
+    private static final double PREMIUM_MULTIPLER = 1.5;
 
     public PremiumKit(String name, String description, Recipe recipe,
                       List<Ingredient> ingredients, double basePrice,
@@ -16,12 +17,13 @@ public class PremiumKit extends MealKit {
     // LEARNER_TODO: Override calculatePrice() to return the base price multiplied
     // by PREMIUM_MULTIPLIER. Premium kits cost 1.5x the base price.
     public double calculatePrice() {
-        return 0.0;
+        return this.getBasePrice() * PREMIUM_MULTIPLER;
     }
 
     // LEARNER_TODO: Override getDefaultServings() to return 2.
     // Premium kits serve 2 people by default.
+    @Override
     public int getDefaultServings() {
-        return 0;
+        return 2;
     }
 }

@@ -33,14 +33,18 @@ public abstract class MealKit implements Displayable, Comparable<MealKit> {
 
     // LEARNER_TODO: Implement isInStock() to return true if stockQuantity is greater than 0.
     public boolean isInStock() {
-        return false;
+        return stockQuantity > 0;
     }
 
     // LEARNER_TODO: Implement reduceStock(int quantity) to subtract from stockQuantity.
     // If quantity exceeds stockQuantity, throw an OutOfStockException with the name,
     // requested quantity, and available stock. Otherwise, reduce stockQuantity by the amount.
-    public void reduceStock(int quantity) {
-        //todo
+    public void reduceStock(int quantity) throws OutOfStockException {
+        if (quantity < stockQuantity) {
+            stockQuantity -= quantity;
+        } else {
+            throw new OutOfStockException("Item is out of stock");
+        }
     }
 
     // LEARNER_TODO: Implement compareTo() to compare meal kits by their calculated price.
