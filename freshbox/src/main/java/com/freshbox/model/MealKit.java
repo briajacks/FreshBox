@@ -60,7 +60,10 @@ public abstract class MealKit implements Displayable, Comparable<MealKit> {
     // Hint: String.format() can format decimal numbers to a fixed number of places.
     @Override
     public String toDisplayString() {
-        return name;
+
+        String status = (isInStock()) ? "In Stock" : "Out Of Stock";
+
+        return getName()+" - $"+getBasePrice()+" ("+status+")";
     }
 
     public int getId() {

@@ -26,7 +26,8 @@ public class FamilyKit extends MealKit {
     // LEARNER_TODO: Override toDisplayString() to extend the parent's display string
     // with " | Great for families!" appended at the end.
     // Hint: You can call a parent class's version of a method using the super keyword.
+    @Override
     public String toDisplayString() {
-        return "todo";
+        return super.toDisplayString() + " | Great for families!";
     }
 }
