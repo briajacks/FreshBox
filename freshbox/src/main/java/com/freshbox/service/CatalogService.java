@@ -47,7 +47,17 @@ public class CatalogService {
     //   - Use getAllMealKits() to get the list to search through
     //   - Use a loop with 'continue' to skip kits that don't match, then add matching kits to the result list
     public List<MealKit> search(String query) {
-        return new ArrayList<>();
+
+        List<MealKit> mealKitQueryResult = new ArrayList<>();
+        String queryLowerCase = query.toLowerCase();
+
+        for (MealKit mealKit : getAllMealKits()) {
+            if (!mealKit.getName().toLowerCase().contains(queryLowerCase)) {
+                continue;
+            }
+            mealKitQueryResult.add(mealKit);
+        }
+        return mealKitQueryResult;
     }
 
     // LEARNER_TODO: Implement search(String query, boolean inStockOnly) — an overloaded
@@ -57,7 +67,16 @@ public class CatalogService {
     // When inStockOnly is true, only include kits where isInStock() returns true.
     // Use 'continue' to skip non-matching items (guard clause pattern).
     public List<MealKit> search(String query, boolean inStockOnly) {
-        return new ArrayList<>();
+        List<MealKit> mealKitQueryResult = search(query);
+        List<MealKit> filteredMealKits = new ArrayList<>();
+
+        for (MealKit mealKit : mealKitQueryResult) {
+            if (mealKit.getStockQuantity() == 0 && inStockOnly) {
+                continue;
+            }
+            filteredMealKits.add(mealKit);
+        }
+        return filteredMealKits;
     }
 
     public void displayCatalog() {
@@ -77,6 +96,14 @@ public class CatalogService {
     // LEARNER_TODO: Implement getInStockKits() to return only meal kits where isInStock() is true.
     // Loop through getAllMealKits() and use 'continue' to skip out-of-stock kits, adding only in-stock kits to the result list.
     public List<MealKit> getInStockKits() {
-        return new ArrayList<>();
+        List<MealKit> mealKitsInStock = new ArrayList<>();
+
+        for (MealKit mealKit : getAllMealKits()) {
+            if (!mealKit.isInStock()) {
+                continue;
+            }
+            mealKitsInStock.add(mealKit);
+        }
+        return mealKitsInStock;
     }
 }

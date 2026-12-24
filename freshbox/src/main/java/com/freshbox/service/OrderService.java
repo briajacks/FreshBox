@@ -37,9 +37,17 @@ public class OrderService {
     public Order createOrder(Customer customer, LocalDate deliveryDate)
             throws InvalidOrderException {
 
-        Order order = new Order(customer, deliveryDate);
+        LocalDate earliestDate = LocalDate.now().plusDays(MIN_LEAD_TIME_DAYS);
 
-        // todo - add logic here
+        if (earliestDate.isBefore(deliveryDate)) {
+            throw new InvalidOrderException("Delivery date is too soon. It must be after"
+                    + earliestDate.format(DATE_FORMATTER));
+        }
+
+        Order order = new Order(customer, deliveryDate);
+        order.setId(++nextId);
+
+        orders.put(order.getId(), order);
 
         return order;
     }
@@ -58,7 +66,17 @@ public class OrderService {
     // a specific customer. Loop through all orders and compare customer IDs.
     // Hint: Each Order knows which Customer it belongs to.
     public List<Order> getOrdersForCustomer(Customer customer) {
-        return new ArrayList<>();
+        List<Order> ordersForCustomer = new ArrayList<>();
+
+        int customerID = customer.getId();
+
+        for (Order order : orders.values()) {
+            if (order.getCustomer().getId() == customerID) {
+                ordersForCustomer.add(order);
+            }
+        }
+
+        return ordersForCustomer;
     }
 
     public List<Order> getAllOrders() {
@@ -92,6 +110,10 @@ public class OrderService {
     public void addItemToOrder(Order order, MealKit mealKit, int quantity)
             throws OutOfStockException {
 
+        if (mealKit.getStockQuantity() < quantity) {
+            throw new OutOfStockException("Out of stock");
+        }
+
         order.addItem(mealKit, quantity);
     }
 
@@ -99,6 +121,13 @@ public class OrderService {
     // Loop through the order's items and reduce stock for each meal kit by its quantity.
     // This method propagates OutOfStockException if any kit doesn't have enough stock.
     public void submitOrder(Order order) throws OutOfStockException {
+
+        for (OrderItem orderItem : order.getItems()) {
+            if (orderItem.getQuantity() > orderItem.getMealKit().getStockQuantity()) {
+                throw new OutOfStockException("Out of stock: " + orderItem.getMealKit().getName());
+            }
+            orderItem.getMealKit().reduceStock(orderItem.getQuantity());
+        }
     }
 
     public void cancelOrder(Order order) {
