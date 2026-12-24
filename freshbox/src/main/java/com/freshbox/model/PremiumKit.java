@@ -16,8 +16,9 @@ public class PremiumKit extends MealKit {
 
     // LEARNER_TODO: Override calculatePrice() to return the base price multiplied
     // by PREMIUM_MULTIPLIER. Premium kits cost 1.5x the base price.
+    @Override
     public double calculatePrice() {
-        return this.getBasePrice() * PREMIUM_MULTIPLIER;
+        return getBasePrice() * PREMIUM_MULTIPLIER;
     }
 
     // LEARNER_TODO: Override getDefaultServings() to return 2.

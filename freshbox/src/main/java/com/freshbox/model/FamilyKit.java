@@ -13,12 +13,14 @@ public class FamilyKit extends MealKit {
     // LEARNER_TODO: Override calculatePrice() to return the base price.
     // Family kits use the base price with no markup.
     // Hint: Use getBasePrice() inherited from MealKit.
+    @Override
     public double calculatePrice() {
-        return this.getBasePrice();
+        return getBasePrice();
     }
 
     // LEARNER_TODO: Override getDefaultServings() to return 4.
     // Family kits serve 4 people by default.
+    @Override
     public int getDefaultServings() {
         return 4;
     }

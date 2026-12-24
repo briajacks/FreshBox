@@ -15,7 +15,8 @@ public class Customer implements Displayable {
     // Set the name field from the parameter, and set email to an empty string "".
     // This constructor allows creating a Customer without an email address.
     public Customer(String name) {
-        // set fields here
+        this.name = name;
+        setEmail("");
     }
 
     public int getId() {
@@ -45,8 +46,15 @@ public class Customer implements Displayable {
     //   7. If all checks pass, store the email
     //
     // Hint: The String class has methods for finding character positions and extracting substrings.
-    public void setEmail(String email) {
-        this.email = (email == null) ? "" : email;
+    public void setEmail(String email){
+        if (checkIfEmpty(email)) {
+            this.email = "";
+        } else if (hasOneAt(email) && contentCheck(email)) {
+            this.email = email;
+        } else {
+            throw new IllegalArgumentException("Email address is invalid");
+        }
+
     }
 
     @Override
@@ -55,5 +63,22 @@ public class Customer implements Displayable {
             return name + " (no email)";
         }
         return name + " (" + email + ")";
+    }
+
+    //check if the String is empty
+    private boolean checkIfEmpty(String email) {
+        return email == null || email.isEmpty();
+    }
+
+    //Check if the email has only one '@'
+    private boolean hasOneAt(String email) {
+        int atIndex = email.indexOf('@');
+        return atIndex != -1 && atIndex == email.lastIndexOf('@');
+    }
+
+    //Check if there content before and after the '@', and the domain name has a '.'
+    private boolean contentCheck(String email) {
+        String[] emailArray = email.split("@");
+        return (!emailArray[0].isBlank() || !emailArray[1].isBlank()) && emailArray[1].contains(".");
     }
 }

@@ -65,12 +65,18 @@ public class Order implements Displayable {
     // Create a new OrderItem from the kit and quantity, then call the other addItem method.
     // Hint: This method should delegate to addItem(OrderItem).
     public void addItem(MealKit kit, int quantity) {
+        OrderItem orderItem = new OrderItem(kit, quantity);
+        items.add(orderItem);
     }
 
     // LEARNER_TODO: Implement calculateTotal() to sum all order item line totals.
     // Loop through the items list and add up each item's getLineTotal().
     public double calculateTotal() {
-        return 0.0;
+        double total = 0;
+        for (OrderItem item : items) {
+            total += item.getLineTotal();
+        }
+        return total;
     }
 
     // LEARNER_TODO: Implement toDisplayString() to return a summary like:
@@ -78,7 +84,7 @@ public class Order implements Displayable {
     // Hint: Use String.format() to format the dollar amount to two decimal places.
     @Override
     public String toDisplayString() {
-        return "Order #" + id;
+        return String.format("Order #%d: %d items, $%.2f, Status:%s", getId(), items.size(), calculateTotal(), getStatus().name());
     }
 
     // LEARNER_TODO: Implement toSummary() using StringBuilder to build a detailed order summary.
@@ -91,9 +97,24 @@ public class Order implements Displayable {
     // Hint: Use StringBuilder to efficiently build strings with multiple append() calls.
     // Dates can be formatted using the format() method with a DateTimeFormatter.
     public String toSummary() {
-        if (items.isEmpty()) {
+
+        if (!items.isEmpty()) {
+            StringBuilder sb = new StringBuilder();
+
+            sb.append("Order #").append(getId()).append("\n");
+            sb.append("Customer Name: ").append(getCustomer().getName()).append("\n");
+            sb.append("Delivery Date: ").append(deliveryDate.format(DATE_FORMATTER)).append("\n");
+
+            sb.append("Order Status: ");
+            for (int i = 0; i < items.size(); i++) {
+                sb.append(i + 1).append('.').append(items.get(i).toDisplayString()).append('\n');
+            }
+
+            sb.append("Total Price: ").append(calculateTotal()).append("\n");
+            sb.append("Status: ").append(getStatus().name()).append("\n");
+            return sb.toString();
+        } else {
             return "Order #" + id + ": No items";
         }
-        return "Order #" + id;
     }
 }
