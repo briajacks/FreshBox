@@ -8,6 +8,7 @@ import com.freshbox.exception.OutOfStockException;
 import com.freshbox.model.Customer;
 import com.freshbox.model.MealKit;
 import com.freshbox.model.Order;
+import com.freshbox.model.OrderStatus;
 import com.freshbox.service.CatalogService;
 import com.freshbox.service.CustomerService;
 import com.freshbox.service.OrderService;
@@ -475,7 +476,35 @@ public class FreshBoxApp {
     //   2. Call orderService.getOrdersForCustomer() to get their orders
     //   3. Display each order using order.toSummary()
     private void handleViewOrderHistory() {
-        IO.println("\n[Not yet implemented] View Order History");
+        List<Customer> customers = customerService.getAllCustomers();
+
+        int itemNumber = 1;
+        for (Customer customer : customers) {
+            IO.println((itemNumber) + ". " + customer.toDisplayString());
+            itemNumber++;
+        }
+
+        String inputInt = IO.readln("Select a customer. Enter 1 to " + customers.size() + ": ").trim();
+        int parsedInputInt;
+        try {
+            parsedInputInt = Integer.parseInt(inputInt);
+        } catch (NumberFormatException e) {
+            IO.println("Invalid input. Please enter a number.");
+            return;
+        }
+
+        if (parsedInputInt < 1 || parsedInputInt > customers.size()) {
+            IO.println("Invalid number. Please enter a number between 1 and " + customers.size() + ".");
+            return;
+        }
+
+        Customer customer = customers.get(parsedInputInt - 1);
+
+        List<Order> customerOrders = orderService.getOrdersForCustomer(customer);
+
+        for (Order order : customerOrders) {
+            IO.println(order.toSummary());
+        }
     }
 
     // LEARNER_TODO: Implement handleCancelOrder() to cancel an active order.
@@ -486,7 +515,15 @@ public class FreshBoxApp {
     //   4. Confirm cancellation with the user
     //   5. Call orderService.cancelOrder()
     private void handleCancelOrder() {
-        IO.println("\n[Not yet implemented] Cancel Order");
+        List<Order> orders = orderService.getAllOrders();
+
+        int itemNumber = 1;
+        for (Order order : orders) {
+            IO.println((itemNumber) + ". " + order.toDisplayString());
+            if (order.getStatus() == OrderStatus.ACTIVE) {
+                IO.println("ORDER STATUS: ACTIVE");
+            }
+        }
     }
 
     private void handleExit() {
