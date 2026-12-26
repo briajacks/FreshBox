@@ -2,7 +2,9 @@ package com.freshbox;
 
 import com.freshbox.data.SampleDataLoader;
 import com.freshbox.exception.InvalidCustomerException;
+import com.freshbox.exception.InvalidOrderException;
 import com.freshbox.exception.MealKitNotFoundException;
+import com.freshbox.exception.OutOfStockException;
 import com.freshbox.model.Customer;
 import com.freshbox.model.MealKit;
 import com.freshbox.model.Order;
@@ -10,6 +12,7 @@ import com.freshbox.service.CatalogService;
 import com.freshbox.service.CustomerService;
 import com.freshbox.service.OrderService;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public class FreshBoxApp {
@@ -206,7 +209,7 @@ public class FreshBoxApp {
     private void handleSearchMealKits() {
         IO.println("\n=== Search Meal Kits ===");
 
-        String query = IO.readln("What meal kit do you want to search for? ");
+        String query = IO.readln("What meal kit do you want to search for? ").trim();
         String stockAnswer = IO.readln("Show only in-stock items? (y/n): ").trim();
         boolean inStockOnly = stockAnswer.equalsIgnoreCase("y");
 
@@ -216,30 +219,28 @@ public class FreshBoxApp {
             IO.println((i + 1) + ". " + queryResult.get(i).toDisplayString());
         }
 
-        IO.println();
-        String input = IO.readln("Enter a number for details of a specific kit (or 0 to return to menu): ").trim();
+        if (queryResult.isEmpty()) {
+            IO.println("No meal kits matched \"" + query + "\".");
+            return;
+        }
 
-        int requestedId;
+        IO.println();
+        String kitSelection = IO.readln("Enter a number for details of a specific kit (or 0 to return to menu): ").trim();
+
+        int parsedKitSelection;
         try {
-            requestedId = Integer.parseInt(input);
+            parsedKitSelection = Integer.parseInt(kitSelection);
         } catch (NumberFormatException e) {
             IO.println("Invalid input. Please enter a number.");
             return;
         }
 
-        if (requestedId == 0) {
+        if (parsedKitSelection < 1 || parsedKitSelection > queryResult.size()) {
+            IO.println("Invalid input. Please enter a number between 1 and "  + queryResult.size() + ".");
             return;
         }
 
-        try {
-            MealKit selectedMealKit = catalogService.getMealKit(requestedId);
-
-            displayMealKitDetails(selectedMealKit);
-
-        } catch (MealKitNotFoundException e) {
-            IO.println("\nError: " + e.getMessage());
-            IO.println("Please check the number and try again.");
-        }
+        displayMealKitDetails(queryResult.get(parsedKitSelection - 1));
     }
 
     // This method is provided complete as a reference. Wire it up in handleMenuChoice!
@@ -322,7 +323,27 @@ public class FreshBoxApp {
     //   - If no: use new Customer(name) — the overloaded constructor
     //   - Call customerService.addCustomer() with try-catch for InvalidCustomerException
     private void handleCreateCustomer() {
-        IO.println("\n[Not yet implemented] Create Customer");
+
+        Customer newCustomer;
+
+        String name = IO.readln("What is your name? ").trim();
+
+        String emailOption = IO.readln("Do you want to provide an email? y or n: ").trim();
+
+        if (emailOption.equalsIgnoreCase("y")) {
+            String email = IO.readln("Please enter your email address").trim();
+            newCustomer = new Customer(name, email);
+        } else {
+            newCustomer = new Customer(name);
+        }
+
+        try {
+            customerService.addCustomer(newCustomer);
+        } catch (InvalidCustomerException e) {
+            IO.println("\nError: " + e.getMessage());
+            IO.println("Unable to add customer.");
+        }
+
     }
 
     // LEARNER_TODO: Implement handlePlaceOrder() — the complete order workflow.
@@ -334,7 +355,118 @@ public class FreshBoxApp {
     //   5. Submit the order with orderService.submitOrder() (handle OutOfStockException)
     //   6. Display the order summary
     private void handlePlaceOrder() {
-        IO.println("\n[Not yet implemented] Place Order");
+        IO.println("\n=== Place Order ===");
+
+        // List customers and let user select one
+        List<Customer> customers = customerService.getAllCustomers();
+        if (customers.isEmpty()) {
+            IO.println("No customers registered yet.");
+            return;
+        }
+
+        for (int i = 0; i < customers.size(); i++) {
+            IO.println((i + 1) + ". " + customers.get(i).toDisplayString());
+        }
+
+        String inputInt = IO.readln("Select a customer. Enter 1 to " + customers.size() + ": ").trim();
+        int parsedInputInt;
+        try {
+            parsedInputInt = Integer.parseInt(inputInt);
+        }  catch (NumberFormatException e) {
+            IO.println("Invalid input. Please enter a number.");
+            return;
+        }
+
+        if (parsedInputInt < 1 || parsedInputInt > customers.size()) {
+            IO.println("Invalid number. Please enter a number between 1 and "+customers.size()+".");
+            return;
+        }
+
+        Customer customer = customers.get(parsedInputInt - 1);
+        IO.println("You've selected: "+customer.getName());
+
+        // Ask for delivery date (days from now)
+        String daysInput = IO.readln("How many days from now do you want your order to be delivered? ").trim();
+
+        int parsedDaysInput;
+
+        try {
+            parsedDaysInput = Integer.parseInt(daysInput);
+        } catch (NumberFormatException e) {
+            IO.println("Please enter a number.");
+            return;
+        }
+        LocalDate deliveryDate = LocalDate.now().plusDays(parsedDaysInput);
+        IO.println("Delivery Date: "+ deliveryDate);
+
+        // Create the order with orderService.createOrder() (handle InvalidOrderException)
+        Order order;
+        try {
+            order = orderService.createOrder(customer, deliveryDate);
+        } catch (InvalidOrderException e) {
+            IO.println("Unable to create order! "+e.getMessage());
+            return;
+        }
+
+        // Loop: show meal kits, let user add items (handle OutOfStockException)
+        List<MealKit> mealKits = catalogService.getAllMealKits();
+
+        while (true) {
+            IO.println("Available Meal Kits: ");
+            for (int i = 0; i < mealKits.size(); i++) {
+                IO.println((i + 1) + ". " + mealKits.get(i).toDisplayString());
+            }
+
+            String kitInput = IO.readln("Enter a meal kit number to add, or 0 to finish: ").trim();
+            int kitChoice;
+            try {
+                kitChoice = Integer.parseInt(kitInput);
+            } catch (NumberFormatException e) {
+                IO.println("Please enter a number.");
+                continue;
+            }
+            if (kitChoice == 0) {
+                break;
+            }
+            if (kitChoice < 1 || kitChoice > mealKits.size()) {
+                IO.println("Invalid number.");
+                continue;
+            }
+
+            String qtyInput = IO.readln("How many? ").trim();
+            int quantity;
+            try {
+                quantity = Integer.parseInt(qtyInput);
+            } catch (NumberFormatException e) {
+                IO.println("Please enter a number.");
+                continue;
+            }
+
+            try {
+                orderService.addItemToOrder(order, mealKits.get(kitChoice - 1), quantity);
+                IO.println("Added.");
+            } catch (OutOfStockException e) {
+                IO.println(e.getMessage());
+            }
+        }
+
+        if (order.getItems().isEmpty()) {
+            IO.println("No items added, so the order was not submitted.");
+            return;
+        }
+
+        // Submit the order with orderService.submitOrder() (handle OutOfStockException)
+        try {
+            orderService.submitOrder(order);
+        } catch (OutOfStockException e) {
+            IO.println("Order could not be submitted: " + e.getMessage());
+            return;
+        }
+
+
+        // Display the order summary
+        IO.println("\nOrder placed!");
+        IO.println(order.toSummary());
     }
 
     // LEARNER_TODO: Implement handleViewOrderHistory() to show orders for a customer.
