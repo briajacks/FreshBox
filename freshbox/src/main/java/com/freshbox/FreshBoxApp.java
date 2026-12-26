@@ -333,7 +333,12 @@ public class FreshBoxApp {
 
         if (emailOption.equalsIgnoreCase("y")) {
             String email = IO.readln("Please enter your email address").trim();
-            newCustomer = new Customer(name, email);
+            try {
+                newCustomer = new Customer(name, email);
+            } catch (IllegalArgumentException e) {
+                IO.println("Invalid email: " + e.getMessage());
+                return;
+            }
         } else {
             newCustomer = new Customer(name);
         }
@@ -517,13 +522,45 @@ public class FreshBoxApp {
     private void handleCancelOrder() {
         List<Order> orders = orderService.getAllOrders();
 
-        int itemNumber = 1;
+        int itemNumber = 0;
         for (Order order : orders) {
-            IO.println((itemNumber) + ". " + order.toDisplayString());
-            if (order.getStatus() == OrderStatus.ACTIVE) {
-                IO.println("ORDER STATUS: ACTIVE");
-            }
+            String marker = order.getStatus() == OrderStatus.ACTIVE ? "  <-- ACTIVE" : "";
+            IO.println((itemNumber + 1) + ". " + order.toDisplayString() + marker);
+            itemNumber++;
         }
+
+        String input = IO.readln("Enter an order number to cancel, or 0 to go back: ").trim();
+        int parsedInput;
+        try {
+            parsedInput = Integer.parseInt(input);
+        } catch (NumberFormatException e) {
+            IO.println("Invalid input. Please enter a number.");
+            return;
+        }
+
+        if (parsedInput == 0) {
+            return;
+        }
+        if (parsedInput < 1 || parsedInput > orders.size()) {
+            IO.println("Invalid number. Please enter a number between 1 and " + orders.size() + ".");
+            return;
+        }
+
+        Order selected = orders.get(parsedInput - 1);
+
+        if (selected.getStatus() != OrderStatus.ACTIVE) {
+            IO.println("Only ACTIVE orders can be cancelled. This order is " + selected.getStatus() + ".");
+            return;
+        }
+
+        String confirm = IO.readln("Cancel order #" + selected.getId() + "? (y/n): ").trim();
+        if (!confirm.equalsIgnoreCase("y")) {
+            IO.println("Cancellation aborted.");
+            return;
+        }
+
+        orderService.cancelOrder(selected);
+        IO.println("Order #" + selected.getId() + " has been cancelled.");
     }
 
     private void handleExit() {

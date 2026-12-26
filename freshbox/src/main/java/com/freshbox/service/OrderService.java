@@ -39,8 +39,8 @@ public class OrderService {
 
         LocalDate earliestDate = LocalDate.now().plusDays(MIN_LEAD_TIME_DAYS);
 
-        if (earliestDate.isBefore(deliveryDate)) {
-            throw new InvalidOrderException("Delivery date is too soon. It must be after"
+        if (deliveryDate.isBefore(earliestDate)) {
+            throw new InvalidOrderException("Delivery date is too soon. It must be after: "
                     + earliestDate.format(DATE_FORMATTER));
         }
 

@@ -49,7 +49,7 @@ public class Customer implements Displayable {
     public void setEmail(String email){
         if (checkIfEmpty(email)) {
             this.email = "";
-        } else if (hasOneAt(email) && contentCheck(email)) {
+        } else if (hasOneAt(email) && isEmailValid(email)) {
             this.email = email;
         } else {
             throw new IllegalArgumentException("Email address is invalid");
@@ -77,8 +77,8 @@ public class Customer implements Displayable {
     }
 
     //Check if there content before and after the '@', and the domain name has a '.'
-    private boolean contentCheck(String email) {
+    private boolean isEmailValid(String email) {
         String[] emailArray = email.split("@");
-        return (!emailArray[0].isBlank() || !emailArray[1].isBlank()) && emailArray[1].contains(".");
+        return emailArray.length == 2 && (!emailArray[0].isBlank() && !emailArray[1].isBlank()) && emailArray[1].contains(".");
     }
 }

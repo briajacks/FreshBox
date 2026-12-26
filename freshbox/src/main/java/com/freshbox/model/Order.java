@@ -105,12 +105,12 @@ public class Order implements Displayable {
             sb.append("Customer Name: ").append(getCustomer().getName()).append("\n");
             sb.append("Delivery Date: ").append(deliveryDate.format(DATE_FORMATTER)).append("\n");
 
-            sb.append("Order Status: ");
+            sb.append("Items in order:\n ");
             for (int i = 0; i < items.size(); i++) {
                 sb.append(i + 1).append('.').append(items.get(i).toDisplayString()).append('\n');
             }
 
-            sb.append("Total Price: ").append(calculateTotal()).append("\n");
+            sb.append(String.format("Total Price: $%.2f", calculateTotal())).append('\n');
             sb.append("Status: ").append(getStatus().name()).append("\n");
             return sb.toString();
         } else {
