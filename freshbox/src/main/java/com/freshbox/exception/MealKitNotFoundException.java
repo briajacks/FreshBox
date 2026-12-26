@@ -6,6 +6,6 @@ public class MealKitNotFoundException extends Exception {
     // the ID, like: "Meal kit with ID 5 not found"
     // Then pass that message to super().
     public MealKitNotFoundException(int id) {
-        super("Meal kit not found");
+        super(String.format("Meal kit with ID %d not found.", id));
     }
 }

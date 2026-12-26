@@ -10,7 +10,8 @@ public class OutOfStockException extends Exception {
     // "Cannot order X units of KitName - only Y in stock"
     // The field assignments below are already correct — you just need to fix the super() call.
     public OutOfStockException(String mealKitName, int requestedQuantity, int availableQuantity) {
-        super("Out of stock: " + mealKitName);
+        super(String.format("Cannot order %d units of %s - only %d in stock",
+                requestedQuantity, mealKitName, availableQuantity));
 
         this.mealKitName = mealKitName;
         this.requestedQuantity = requestedQuantity;
@@ -39,6 +40,6 @@ public class OutOfStockException extends Exception {
     // LEARNER_TODO: Implement getShortfall() to return how many units are missing.
     // This is the difference between requestedQuantity and availableQuantity.
     public int getShortfall() {
-        return 0;
+        return requestedQuantity - availableQuantity;
     }
 }

@@ -103,6 +103,12 @@ public class FreshBoxApp {
         // Implement the handler method bodies for cases 2, 4, 5, 6, and 7.
         switch (choice) {
             case 1 -> handleBrowseMealKits();
+            case 2 -> handleSearchMealKits();
+            case 3 -> handleViewCustomers();
+            case 4 -> handleCreateCustomer();
+            case 5 -> handlePlaceOrder();
+            case 6 -> handleViewOrderHistory();
+            case 7 -> handleCancelOrder();
             case 8 -> handleExit();
             default -> IO.println("Invalid choice. Please enter a number between 1 and 8.");
         };
@@ -198,7 +204,42 @@ public class FreshBoxApp {
     //   4. Display the results
     //   5. Allow the user to view details of a specific kit
     private void handleSearchMealKits() {
-        IO.println("\n[Not yet implemented] Search Meal Kits");
+        IO.println("\n=== Search Meal Kits ===");
+
+        String query = IO.readln("What meal kit do you want to search for? ");
+        String stockAnswer = IO.readln("Show only in-stock items? (y/n): ").trim();
+        boolean inStockOnly = stockAnswer.equalsIgnoreCase("y");
+
+        List<MealKit> queryResult = catalogService.search(query, inStockOnly);
+
+        for (int i = 0; i < queryResult.size(); i++) {
+            IO.println((i + 1) + ". " + queryResult.get(i).toDisplayString());
+        }
+
+        IO.println();
+        String input = IO.readln("Enter a number for details of a specific kit (or 0 to return to menu): ").trim();
+
+        int requestedId;
+        try {
+            requestedId = Integer.parseInt(input);
+        } catch (NumberFormatException e) {
+            IO.println("Invalid input. Please enter a number.");
+            return;
+        }
+
+        if (requestedId == 0) {
+            return;
+        }
+
+        try {
+            MealKit selectedMealKit = catalogService.getMealKit(requestedId);
+
+            displayMealKitDetails(selectedMealKit);
+
+        } catch (MealKitNotFoundException e) {
+            IO.println("\nError: " + e.getMessage());
+            IO.println("Please check the number and try again.");
+        }
     }
 
     // This method is provided complete as a reference. Wire it up in handleMenuChoice!
