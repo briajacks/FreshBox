@@ -78,7 +78,9 @@ public class Customer implements Displayable {
 
     //Check if there content before and after the '@', and the domain name has a '.'
     private boolean isEmailValid(String email) {
-        String[] emailArray = email.split("@");
-        return emailArray.length == 2 && (!emailArray[0].isBlank() && !emailArray[1].isBlank()) && emailArray[1].contains(".");
+        int atIndex = email.indexOf('@');
+        String local = email.substring(0, atIndex);
+        String domain = email.substring(atIndex + 1);
+        return !local.isBlank() && !domain.isBlank() && domain.contains(".");
     }
 }

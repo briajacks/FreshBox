@@ -66,7 +66,7 @@ public class Order implements Displayable {
     // Hint: This method should delegate to addItem(OrderItem).
     public void addItem(MealKit kit, int quantity) {
         OrderItem orderItem = new OrderItem(kit, quantity);
-        items.add(orderItem);
+        addItem(orderItem);
     }
 
     // LEARNER_TODO: Implement calculateTotal() to sum all order item line totals.
