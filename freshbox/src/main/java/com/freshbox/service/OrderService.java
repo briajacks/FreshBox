@@ -111,7 +111,7 @@ public class OrderService {
             throws OutOfStockException {
 
         if (mealKit.getStockQuantity() < quantity) {
-            throw new OutOfStockException("Out of stock");
+            throw new OutOfStockException(mealKit.getName(), quantity, mealKit.getStockQuantity());
         }
 
         order.addItem(mealKit, quantity);
@@ -124,7 +124,8 @@ public class OrderService {
 
         for (OrderItem orderItem : order.getItems()) {
             if (orderItem.getQuantity() > orderItem.getMealKit().getStockQuantity()) {
-                throw new OutOfStockException("Out of stock: " + orderItem.getMealKit().getName());
+                throw new OutOfStockException(orderItem.getMealKit().getName(),
+                        orderItem.getQuantity(),  orderItem.getMealKit().getStockQuantity());
             }
             orderItem.getMealKit().reduceStock(orderItem.getQuantity());
         }

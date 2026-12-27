@@ -43,7 +43,7 @@ public abstract class MealKit implements Displayable, Comparable<MealKit> {
         if (quantity <= stockQuantity) {
             stockQuantity -= quantity;
         } else {
-            throw new OutOfStockException("Item is out of stock");
+            throw new OutOfStockException(getName(), quantity, stockQuantity);
         }
     }
 
@@ -51,7 +51,7 @@ public abstract class MealKit implements Displayable, Comparable<MealKit> {
     // Hint: The Double class has a static method for comparing double values.
     @Override
     public int compareTo(MealKit other) {
-        return Double.compare(calculatePrice(), other.calculatePrice()) ;
+        return Double.compare(getBasePrice(), other.getBasePrice()) ;
     }
 
     // LEARNER_TODO: Implement toDisplayString() to return a formatted string like:

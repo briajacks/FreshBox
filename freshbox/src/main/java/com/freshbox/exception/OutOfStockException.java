@@ -18,13 +18,6 @@ public class OutOfStockException extends Exception {
         this.availableQuantity = availableQuantity;
     }
 
-    public OutOfStockException(String message) {
-        super(message);
-        this.mealKitName = "";
-        this.requestedQuantity = -1;
-        this.availableQuantity = -1;
-    }
-
     public String getMealKitName() {
         return mealKitName;
     }

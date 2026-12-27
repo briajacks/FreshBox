@@ -16,7 +16,7 @@ public class Customer implements Displayable {
     // This constructor allows creating a Customer without an email address.
     public Customer(String name) {
         this.name = name;
-        setEmail("");
+        this.email = "";
     }
 
     public int getId() {
@@ -47,14 +47,13 @@ public class Customer implements Displayable {
     //
     // Hint: The String class has methods for finding character positions and extracting substrings.
     public void setEmail(String email){
-        if (checkIfEmpty(email)) {
-            this.email = "";
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Email input cannot be null or blank.");
         } else if (hasOneAt(email) && isEmailValid(email)) {
             this.email = email;
         } else {
-            throw new IllegalArgumentException("Email address is invalid");
+            throw new IllegalArgumentException("Email address is invalid, please try again.");
         }
-
     }
 
     @Override

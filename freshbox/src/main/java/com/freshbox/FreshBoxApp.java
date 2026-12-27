@@ -332,7 +332,7 @@ public class FreshBoxApp {
         String emailOption = IO.readln("Do you want to provide an email? y or n: ").trim();
 
         if (emailOption.equalsIgnoreCase("y")) {
-            String email = IO.readln("Please enter your email address").trim();
+            String email = IO.readln("Please enter your email address: ").trim();
             try {
                 newCustomer = new Customer(name, email);
             } catch (IllegalArgumentException e) {
@@ -345,6 +345,7 @@ public class FreshBoxApp {
 
         try {
             customerService.addCustomer(newCustomer);
+            IO.println("Customer has been successfully created.");
         } catch (InvalidCustomerException e) {
             IO.println("\nError: " + e.getMessage());
             IO.println("Unable to add customer.");
@@ -410,7 +411,7 @@ public class FreshBoxApp {
         try {
             order = orderService.createOrder(customer, deliveryDate);
         } catch (InvalidOrderException e) {
-            IO.println("Unable to create order! "+e.getMessage());
+            IO.println(e.getMessage());
             return;
         }
 
@@ -448,8 +449,15 @@ public class FreshBoxApp {
                 continue;
             }
 
+            if (quantity <= 0) {
+                IO.println("Quantity must be greater than zero.");
+                continue;
+            }
+
+            MealKit selectedMealKit = mealKits.get(kitChoice - 1);
+
             try {
-                orderService.addItemToOrder(order, mealKits.get(kitChoice - 1), quantity);
+                orderService.addItemToOrder(order, selectedMealKit, quantity);
                 IO.println("Added.");
             } catch (OutOfStockException e) {
                 IO.println(e.getMessage());
@@ -465,7 +473,7 @@ public class FreshBoxApp {
         try {
             orderService.submitOrder(order);
         } catch (OutOfStockException e) {
-            IO.println("Order could not be submitted: " + e.getMessage());
+            IO.println(e.getMessage());
             return;
         }
 

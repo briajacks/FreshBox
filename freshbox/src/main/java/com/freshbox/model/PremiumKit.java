@@ -27,4 +27,9 @@ public class PremiumKit extends MealKit {
     public int getDefaultServings() {
         return 2;
     }
+
+    @Override
+    public String toDisplayString() {
+        return super.toDisplayString() + "| Premium Kit";
+    }
 }
